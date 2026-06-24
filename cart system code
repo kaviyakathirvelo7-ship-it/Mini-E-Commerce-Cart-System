@@ -1,0 +1,158 @@
+import React, { useState } from "react";
+
+export default function App() {
+  const products = [
+    { id: 1, name: "Laptop", price: 50000 },
+    { id: 2, name: "Mobile", price: 20000 },
+    { id: 3, name: "Headphones", price: 2000 },
+    { id: 4, name: "Smart Watch", price: 5000 }
+  ];
+
+  const [cart, setCart] = useState([]);
+
+  const addToCart = (product) => {
+    const item = cart.find((p) => p.id === product.id);
+
+    if (item) {
+      setCart(
+        cart.map((p) =>
+          p.id === product.id
+            ? { ...p, quantity: p.quantity + 1 }
+            : p
+        )
+      );
+    } else {
+      setCart([...cart, { ...product, quantity: 1 }]);
+    }
+  };
+
+  const increaseQty = (id) => {
+    setCart(
+      cart.map((item) =>
+        item.id === id
+          ? { ...item, quantity: item.quantity + 1 }
+          : item
+      )
+    );
+  };
+
+  const decreaseQty = (id) => {
+    setCart(
+      cart
+        .map((item) =>
+          item.id === id
+            ? { ...item, quantity: item.quantity - 1 }
+            : item
+        )
+        .filter((item) => item.quantity > 0)
+    );
+  };
+
+  const removeItem = (id) => {
+    setCart(cart.filter((item) => item.id !== id));
+  };
+
+  const totalPrice = cart.reduce(
+    (total, item) => total + item.price * item.quantity,
+    0
+  );
+
+  return (
+    <div
+      style={{
+        fontFamily: "Arial",
+        padding: "20px",
+        background: "#f4f4f4",
+        minHeight: "100vh"
+      }}
+    >
+      <h1 style={{ textAlign: "center" }}>🛒 Mini E-Commerce Cart System</h1>
+
+      <h2>Products</h2>
+
+      <div
+        style={{
+          display: "flex",
+          gap: "15px",
+          flexWrap: "wrap"
+        }}
+      >
+        {products.map((product) => (
+          <div
+            key={product.id}
+            style={{
+              border: "1px solid #ddd",
+              padding: "15px",
+              borderRadius: "10px",
+              background: "#fff",
+              width: "180px"
+            }}
+          >
+            <h3>{product.name}</h3>
+            <p>₹{product.price}</p>
+
+            <button
+              onClick={() => addToCart(product)}
+              style={{
+                padding: "8px",
+                background: "green",
+                color: "white",
+                border: "none",
+                borderRadius: "5px",
+                cursor: "pointer"
+              }}
+            >
+              Add to Cart
+            </button>
+          </div>
+        ))}
+      </div>
+
+      <h2 style={{ marginTop: "30px" }}>Cart Items</h2>
+
+      {cart.length === 0 ? (
+        <p>Cart is Empty</p>
+      ) : (
+        cart.map((item) => (
+          <div
+            key={item.id}
+            style={{
+              background: "#fff",
+              margin: "10px 0",
+              padding: "10px",
+              borderRadius: "8px"
+            }}
+          >
+            <h3>{item.name}</h3>
+            <p>Price: ₹{item.price}</p>
+            <p>Quantity: {item.quantity}</p>
+
+            <button onClick={() => increaseQty(item.id)}>+</button>
+
+            <button
+              onClick={() => decreaseQty(item.id)}
+              style={{ marginLeft: "5px" }}
+            >
+              -
+            </button>
+
+            <button
+              onClick={() => removeItem(item.id)}
+              style={{
+                marginLeft: "10px",
+                background: "red",
+                color: "white",
+                border: "none",
+                padding: "5px 10px"
+              }}
+            >
+              Remove
+            </button>
+          </div>
+        ))
+      )}
+
+      <h2>Total Price: ₹{totalPrice}</h2>
+    </div>
+  );
+}
